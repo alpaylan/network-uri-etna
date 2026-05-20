@@ -37,10 +37,13 @@ property_path_segments_round_trip (PathSegmentsArgs segs)
                     " = " ++ show result ++
                     "; expected " ++ show segs
 
--- A conservative whitelist: lowercase letters and digits. Keeps
--- generated paths uncontroversial w.r.t. the URI grammar so the property
--- only exercises the segments-splitting logic.
+-- RFC 3986 unreserved chars: ALPHA / DIGIT / "-" / "." / "_" / "~". These
+-- never need percent-encoding, so they round-trip literally through
+-- parseURI / pathSegments without escaping noise interfering with the
+-- segment-splitting logic the property is testing.
 validSegmentChar :: Char -> Bool
 validSegmentChar c =
   (c >= 'a' && c <= 'z') ||
-  (c >= '0' && c <= '9')
+  (c >= 'A' && c <= 'Z') ||
+  (c >= '0' && c <= '9') ||
+  c == '-' || c == '.' || c == '_' || c == '~'
